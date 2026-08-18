@@ -36,6 +36,11 @@ import re
 import sys
 from typing import List
 
+BARE_PLACEHOLDER = "REPLACE"
+BARE_PLACEHOLDER_PATTERN = re.compile(
+    rf"\b{re.escape(BARE_PLACEHOLDER)}(?:_[A-Z]+)*\b"
+)
+
 
 def validate_jsonld(content: str) -> List[str]:
     """Validate JSON-LD blocks in HTML content."""
@@ -87,7 +92,6 @@ def _validate_schema_object(obj: dict, block_num: int) -> List[str]:
         "[Address]",
         "[Your",
         "[INSERT",
-        "REPLACE",
         "[URL]",
         "[Email]",
     ]
@@ -95,6 +99,8 @@ def _validate_schema_object(obj: dict, block_num: int) -> List[str]:
     for p in placeholders:
         if p.lower() in text.lower():
             errors.append(f"{prefix}: Contains placeholder text: {p}")
+    if BARE_PLACEHOLDER_PATTERN.search(text):
+        errors.append(f"{prefix}: Contains placeholder text: {BARE_PLACEHOLDER}")
 
     # Check for deprecated types
     schema_type = obj.get("@type", "")
